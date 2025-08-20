@@ -1,0 +1,24 @@
+# Enable Bzlmod for Bazel 8+
+common --enable_bzlmod
+
+# Build optimizations
+build --incompatible_strict_action_env
+build --watchfs
+
+# Test configuration
+test --test_output=errors
+test --test_summary=detailed
+test --test_verbose_timeout_warnings
+
+# Kotlin specific
+build --experimental_strict_java_deps=off
+
+# Java configuration
+build --java_runtime_version=local_jdk
+run --java_runtime_version=local_jdk
+
+# CI optimizations
+build:ci --loading_phase_threads=1
+build:ci --jobs=2
+build:ci --verbose_failures
+test:ci --test_output=all

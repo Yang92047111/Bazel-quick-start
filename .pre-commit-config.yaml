@@ -1,0 +1,28 @@
+repos:
+  - repo: local
+    hooks:
+      - id: bazel-build
+        name: Bazel Build
+        entry: bazel build //...
+        language: system
+        pass_filenames: false
+        
+      - id: bazel-test
+        name: Bazel Test
+        entry: bazel test //...
+        language: system
+        pass_filenames: false
+        
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+        
+  - repo: https://github.com/keith/pre-commit-buildifier
+    rev: 4.0.1.1
+    hooks:
+      - id: buildifier
+        args: [--lint=warn, --format]

@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 11
+      uses: actions/setup-java@v4
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+    
+    - name: Cache Bazel
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cache/bazel
+          ~/.cache/bazelisk
+        key: ${{ runner.os }}-bazel-${{ hashFiles('WORKSPACE', '**/*.bzl', '**/*.BUILD') }}
+        restore-keys: |
+          ${{ runner.os }}-bazel-
+    
+    - name: Install Bazelisk
+      run: |
+        curl -LO "https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64"
+        chmod +x bazelisk-linux-amd64
+        sudo mv bazelisk-linux-amd64 /usr/local/bin/bazel
+    
+    - name: Build
+      run: bazel build //...
+    
+    - name: Test
+      run: bazel test //... --config=ci
+    
+    - name: Coverage
+      run: bazel coverage //... --config=ci --combined_report=lcov
+    
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./bazel-out/_coverage/_coverage_report.dat
+        fail_ci_if_error: true
+
+  build-and-deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 11
+      uses: actions/setup-java@v4
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+    
+    - name: Install Bazelisk
+      run: |
+        curl -LO "https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64"
+        chmod +x bazelisk-linux-amd64
+        sudo mv bazelisk-linux-amd64 /usr/local/bin/bazel
+    
+    - name: Build release binary
+      run: bazel build //src/main/kotlin/com/example/demo:main --config=ci
+    
+    - name: Create release artifacts
+      run: |
+        mkdir -p artifacts
+        cp bazel-bin/src/main/kotlin/com/example/demo/main.jar artifacts/
+        cp bazel-bin/src/main/kotlin/com/example/demo/main artifacts/calculator-demo
+    
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: release-artifacts
+        path: artifacts/
