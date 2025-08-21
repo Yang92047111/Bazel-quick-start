@@ -1,0 +1,37 @@
+# User-specific Bazel configuration template
+# Copy this file to .bazelrc.user and customize for your local environment
+# .bazelrc.user is gitignored and won't be committed
+
+# Local cache directories (customize paths as needed)
+build:local --disk_cache=~/.cache/bazel-disk-cache
+build:local --repository_cache=~/.cache/bazel-repo-cache
+
+# Personal development preferences
+# build --color=yes
+# build --curses=yes
+# build --show_progress_rate_limit=0.2
+
+# Local resource limits (adjust based on your machine)
+# build --local_cpu_resources=4
+# build --local_ram_resources=8192
+
+# IDE integration
+# build --experimental_ui_max_stdouterr_bytes=10485760
+
+# Remote cache configuration (if you have one)
+# build:remote --remote_cache=grpc://your-cache-server:port
+# build:remote --remote_timeout=60
+# build:remote --remote_upload_local_results=true
+
+# Personal aliases
+# build:fast --config=local --jobs=auto
+# build:slow --jobs=1
+
+# Debug settings for troubleshooting
+# build:debug --sandbox_debug
+# build:debug --verbose_failures
+# build:debug --explain=debug.log
+
+# Test configuration
+# test --test_output=streamed  # Show test output in real-time
+# test --cache_test_results=no  # Always run tests

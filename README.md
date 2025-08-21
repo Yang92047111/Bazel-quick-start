@@ -1,15 +1,15 @@
 # Kotlin Bazel Demo
 
-A complete example project demonstrating how to build Kotlin applications with Bazel, including comprehensive testing and CI/CD pipeline setup.
+A complete example project demonstrating how to build Kotlin applications with Bazel, featuring modern build configuration, comprehensive testing, and practical development workflows.
 
 ## Features
 
-- **Fast Incremental Builds**: Bazel only rebuilds what changed
-- **Modern Bzlmod Configuration**: Uses Bazel's new module system (Bazel 8+ compatible)
-- **Comprehensive Testing**: Unit tests with JUnit 5 and Mockito
-- **CI/CD Pipeline**: GitHub Actions with automated testing and deployment
-- **Docker Support**: Containerized deployment ready
-- **Code Quality**: Pre-commit hooks and linting
+- **Fast Incremental Builds**: Bazel only rebuilds what changed, with intelligent dependency tracking
+- **Modern Bzlmod Configuration**: Uses Bazel's new module system (Bazel 8+ compatible) with dependency locking
+- **Comprehensive Testing**: Unit tests with JUnit 5, Mockito, and coverage instrumentation
+- **CI/CD Pipeline**: GitHub Actions with automated testing and caching
+- **Development Tools**: Makefile commands for convenient development workflow
+- **Cross-platform Support**: Works on macOS, Linux, and Windows
 
 ## Prerequisites
 
@@ -38,15 +38,13 @@ sudo apt update && sudo apt install bazel
 
 ```
 kotlin-bazel-demo/
-├── MODULE.bazel             # Bazel module definition (Bzlmod)
-├── BUILD                    # Root build file
-├── .bazelrc                 # Bazel configuration
-├── .bazelignore            # Files to ignore
-├── run_app.sh              # Script to run the application
-├── run_tests.sh            # Script to build and verify tests
-├── run_coverage.sh         # Script to analyze coverage instrumentation
-├── build_defs/             # Custom build rules
-│   └── kotlin_rules.bzl
+├── MODULE.bazel                           # Bazel module definition (Bzlmod)
+├── BUILD                                  # Root build file
+├── Makefile                               # Convenient build commands
+├── .bazelrc                               # Bazel configuration
+├── .bazelrc.user.template                 # Personal config template
+├── .bazelignore                           # Files to ignore
+├── rules_jvm_external++maven+maven_install.json  # Maven dependency lock file
 ├── src/
 │   ├── main/kotlin/
 │   │   └── com/example/demo/
@@ -60,8 +58,9 @@ kotlin-bazel-demo/
 │           └── CalculatorServiceTest.kt
 ├── .github/workflows/
 │   └── ci.yml
-├── Dockerfile
-└── README.md
+├── README.md
+├── Tutorial.md
+└── LICENSE
 ```
 
 ## Quick Start
@@ -70,16 +69,21 @@ kotlin-bazel-demo/
 # Clone and build
 git clone <repository-url>
 cd kotlin-bazel-demo
-bazel build //...
+
+# Build everything
+make build
 
 # Run the application
-./run_app.sh
+make run
 
 # Build and verify tests
-./run_tests.sh
+make test
 
 # Analyze coverage setup
-./run_coverage.sh
+make coverage
+
+# Show all available commands
+make help
 ```
 
 ## Getting Started
@@ -96,15 +100,17 @@ bazel build //...
 
 ### 2. Run the Application
 
-**Recommended**: Use the provided script for easy execution:
+**Recommended**: Use the Makefile for easy execution:
 
 ```bash
 # Run the application (builds automatically)
-./run_app.sh
+make run
 
 # Run with command line arguments
-./run_app.sh arg1 arg2
+make run ARGS="arg1 arg2"
 ```
+
+
 
 **Manual execution** (if you prefer):
 
@@ -118,13 +124,24 @@ java -cp "bazel-bin/src/main/kotlin/com/example/demo/main.jar:bazel-bin/src/main
 
 ### 3. Run Tests
 
+**Recommended**: Use the Makefile:
+
 ```bash
-# Build and verify tests (recommended)
-./run_tests.sh
+# Build and verify tests with detailed output
+make test
 
 # Analyze coverage instrumentation
-./run_coverage.sh
+make coverage
 
+# Build everything (app + tests)
+make all
+```
+
+
+
+**Manual commands**:
+
+```bash
 # Build individual tests
 bazel build //src/test/kotlin/com/example/demo:calculator_test
 bazel build //src/test/kotlin/com/example/demo:calculator_service_test
@@ -138,6 +155,30 @@ bazel build //... --collect_code_coverage
 
 ## Development
 
+### Available Commands
+
+The project includes a comprehensive Makefile with organized commands:
+
+```bash
+# Show all available commands
+make help
+
+# Build commands
+make build          # Build the application
+make test           # Build tests with coverage instrumentation
+make coverage       # Analyze coverage instrumentation
+
+# Run commands
+make run            # Build and run the application
+make run ARGS='...' # Run with arguments
+
+# Maintenance commands
+make clean          # Clean Bazel outputs
+make generate-lock  # Generate Maven dependency lock file
+make prepare-github # Prepare project for GitHub publication
+make all            # Build everything (app + tests)
+```
+
 ### Building Components
 
 ```bash
@@ -146,29 +187,33 @@ bazel build //src/main/kotlin/com/example/demo:calculator
 
 # Build the main binary
 bazel build //src/main/kotlin/com/example/demo:main
+
+# Or use the convenient make command
+make build
 ```
 
 ### Testing
 
-The project includes comprehensive tests:
+The project includes comprehensive tests with modern tooling:
 
-- **Unit Tests**: Basic functionality testing with JUnit 5
-- **Integration Tests**: Service layer testing with Mockito
-- **Test Organization**: Nested test classes for better organization
-- **Coverage Instrumentation**: JaCoCo coverage analysis ready
+- **Unit Tests**: Basic functionality testing with JUnit 5 and nested test classes
+- **Integration Tests**: Service layer testing with Mockito and Kotlin extensions
+- **Test Organization**: Nested test classes with descriptive names for better organization
+- **Coverage Instrumentation**: JaCoCo coverage analysis with detailed reporting
+- **Modern Dependencies**: Latest JUnit 5, Mockito 5.x, and AssertJ for fluent assertions
 
 ```bash
-# Build and verify tests
-./run_tests.sh
+# Recommended: Use make commands for detailed output
+make test           # Build tests with comprehensive reporting
+make coverage       # Analyze coverage instrumentation with detailed analysis
 
-# Analyze coverage setup
-./run_coverage.sh
+# Alternative: Use scripts
+./run_tests.sh      # Build and verify tests
+./run_coverage.sh   # Analyze coverage setup
 
-# Build individual test suites
+# Manual commands
 bazel build //src/test/kotlin/com/example/demo:calculator_test
 bazel build //src/test/kotlin/com/example/demo:calculator_service_test
-
-# Build with coverage instrumentation
 bazel build //... --collect_code_coverage
 ```
 
@@ -374,16 +419,94 @@ Bazel 8+ introduced changes to Java toolchain configuration that can cause `baze
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Run tests: `./run_tests.sh` (or `bazel build //...` for build verification)
-5. Submit a pull request
+4. Run tests: `make test` (or `./run_tests.sh` for script-based testing)
+5. Verify build: `make build` (or `bazel build //...` for manual verification)
+6. Submit a pull request
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed contribution guidelines.
+
+## Architecture
+
+### Project Design
+
+This project demonstrates several key architectural decisions:
+
+**Modern Build System**:
+- Bzlmod for dependency management (Bazel 8+ compatible)
+- Maven dependency locking for reproducible builds
+- Custom build macros for simplified configuration
+
+**Testing Strategy**:
+- Comprehensive unit tests with JUnit 5
+- Integration tests with Mockito and Kotlin extensions
+- Coverage instrumentation with JaCoCo
+- Nested test organization for better structure
+
+**Development Experience**:
+- Makefile for convenient command access
+- Helper scripts for complex operations
+- Detailed progress reporting and error handling
+- Cross-platform compatibility
+
+**Code Organization**:
+- Clear separation of concerns (Calculator logic vs Main application)
+- Proper package structure following Java conventions
+- Build files co-located with source code
+- Custom build rules for common patterns
+
+### Design Decisions
+
+**Why Bzlmod over WORKSPACE?**
+- Modern dependency management with better version resolution
+- Cleaner syntax and better error messages
+- Future-proof as WORKSPACE is being deprecated
+- Better support for transitive dependencies
+
+**Why Helper Scripts?**
+- Work around Java toolchain issues in Bazel 8+
+- Provide consistent experience across platforms
+- Detailed progress reporting for better developer experience
+- Easy integration with CI/CD pipelines
+
+**Why Makefile Integration?**
+- Familiar interface for developers from other ecosystems
+- Organized command structure with built-in documentation
+- Consistent error handling and reporting
+- Easy to extend for project-specific needs
 
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
+## Recent Updates
+
+### Version 2.0 Features
+- **Makefile Integration**: Comprehensive make commands for all development tasks
+- **Enhanced Documentation**: Updated README, Tutorial, and Configuration guides
+- **Improved Scripts**: Better error handling and detailed progress reporting
+- **Modern Dependencies**: Latest Kotlin 1.9.24, JUnit 5.10.2, Mockito 5.11.0
+- **Development Workflow**: Streamlined development process with clear guidelines
+
+### What's New
+- Organized build commands with `make help`
+- Detailed test reporting with coverage analysis
+- GitHub preparation automation
+- Enhanced error messages and troubleshooting guides
+- Cross-platform compatibility improvements
+
 ## Resources
 
+### Official Documentation
 - [Bazel Documentation](https://bazel.build/docs)
 - [Kotlin Rules for Bazel](https://github.com/bazelbuild/rules_kotlin)
+- [Bzlmod Migration Guide](https://bazel.build/external/migration)
+
+### Testing and Quality
 - [JUnit 5 Documentation](https://junit.org/junit5/docs/current/user-guide/)
 - [Mockito Documentation](https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html)
+- [AssertJ Documentation](https://assertj.github.io/doc/)
+
+### Build Tools
+- [JVM External Rules](https://github.com/bazelbuild/rules_jvm_external)
+- [Bazel Best Practices](https://bazel.build/concepts/best-practices)
+- [Kotlin Coding Conventions](https://kotlinlang.org/docs/coding-conventions.html)

@@ -4,21 +4,76 @@ common --enable_bzlmod
 # Build optimizations
 build --incompatible_strict_action_env
 build --watchfs
+build --symlink_prefix=bazel-
+build --experimental_reuse_sandbox_directories
+
+# Performance optimizations
+build --local_cpu_resources=HOST_CPUS*.75
+build --local_ram_resources=HOST_RAM*.75
+build --jobs=auto
 
 # Test configuration
 test --test_output=errors
 test --test_summary=detailed
 test --test_verbose_timeout_warnings
+test --test_timeout=300,1500,4500,18000  # short, moderate, long, eternal
+
+# Coverage configuration
+coverage --combined_report=lcov
+coverage --coverage_report_generator=@bazel_tools//tools/test:coverage_report_generator
+coverage --experimental_cc_coverage
+coverage --experimental_use_llvm_covmap
 
 # Kotlin specific
 build --experimental_strict_java_deps=off
+build --java_language_version=11
+build --tool_java_language_version=11
 
 # Java configuration
 build --java_runtime_version=local_jdk
 run --java_runtime_version=local_jdk
+test --java_runtime_version=local_jdk
+
+# Output configuration
+build --show_timestamps
+build --announce_rc
+build --progress_report_interval=10
+
+# Error handling
+build --verbose_failures
+build --sandbox_debug
 
 # CI optimizations
 build:ci --loading_phase_threads=1
 build:ci --jobs=2
 build:ci --verbose_failures
-test:ci --test_output=all
+build:ci --noshow_progress
+build:ci --noshow_loading_progress
+build:ci --test_output=all
+build:ci --test_summary=short
+test:ci --test_strategy=standalone
+
+# Debug configuration
+build:debug --compilation_mode=dbg
+build:debug --copt=-g
+build:debug --strip=never
+
+# Release configuration
+build:release --compilation_mode=opt
+build:release --copt=-O2
+build:release --linkopt=-Wl,--strip-all
+
+# Local development
+build:local --disk_cache=~/.cache/bazel-disk-cache
+build:local --repository_cache=~/.cache/bazel-repo-cache
+
+# Remote cache (uncomment and configure for your setup)
+# build:remote --remote_cache=grpc://your-cache-server:port
+# build:remote --remote_timeout=60
+
+# Platform-specific configurations
+build:macos --copt=-Wno-deprecated-declarations
+build:linux --copt=-Wno-unused-result
+
+# Try to import user-specific configuration
+try-import %workspace%/.bazelrc.user

@@ -1,17 +1,66 @@
-module(name = "kotlin_bazel_demo")
+module(
+    name = "kotlin_bazel_demo",
+    version = "1.0.0",
+    compatibility_level = 1,
+)
 
+# Core Bazel rules
 bazel_dep(name = "rules_kotlin", version = "1.9.6")
 bazel_dep(name = "rules_jvm_external", version = "6.3")
+bazel_dep(name = "bazel_skylib", version = "1.7.1")
 
+# Optional: Add rules for other languages if needed
+# bazel_dep(name = "rules_java", version = "7.6.5")
+# bazel_dep(name = "rules_proto", version = "6.0.2")
+
+# Maven dependencies
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
     artifacts = [
-        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3",
-        "org.junit.jupiter:junit-jupiter-api:5.9.3",
-        "org.junit.jupiter:junit-jupiter-engine:5.9.3",
-        "org.junit.platform:junit-platform-launcher:1.9.3",
-        "org.mockito:mockito-core:4.3.1",
+        # Kotlin standard libraries
+        "org.jetbrains.kotlin:kotlin-stdlib:1.9.24",
+        "org.jetbrains.kotlin:kotlin-reflect:1.9.24",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3",
+        
+        # Testing framework
+        "org.junit.jupiter:junit-jupiter-api:5.10.2",
+        "org.junit.jupiter:junit-jupiter-engine:5.10.2",
+        "org.junit.jupiter:junit-jupiter-params:5.10.2",
+        "org.junit.platform:junit-platform-launcher:1.10.2",
+        "org.junit.platform:junit-platform-console:1.10.2",
+        
+        # Mocking and testing utilities (using older versions compatible with JVM 1.8)
+        "org.mockito:mockito-core:4.11.0",
         "org.mockito.kotlin:mockito-kotlin:4.1.0",
+        "org.assertj:assertj-core:3.25.3",
+        
+        # Logging (optional)
+        "org.slf4j:slf4j-api:2.0.13",
+        "ch.qos.logback:logback-classic:1.5.6",
+        
+        # Utility libraries (optional)
+        "com.google.guava:guava:33.2.1-jre",
+        "org.apache.commons:commons-lang3:3.14.0",
     ],
+    repositories = [
+        "https://repo1.maven.org/maven2",
+        "https://maven.google.com",
+    ],
+    # Lock file for reproducible builds
+    lock_file = "//:rules_jvm_external++maven+maven_install.json",
+    fail_if_repin_required = True,
+    # Generate compatibility repositories for easier migration
+    generate_compat_repositories = True,
 )
 use_repo(maven, "maven")
+
+# Kotlin compiler configuration
+kotlin = use_extension("@rules_kotlin//kotlin:extensions.bzl", "kt")
+kotlin.compiler(
+    version = "1.9.24",
+)
+kotlin.kotlinc_options(
+    jvm_target = "11",
+)
+use_repo(kotlin, "kotlin_compiler")

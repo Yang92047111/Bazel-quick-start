@@ -1,3 +1,29 @@
-.git
-node_modules
-.vscode
+# Bazel output directories
+bazel-*
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Node modules (if using any JS tools)
+node_modules/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Coverage reports
+coverage/
+*.coverage
