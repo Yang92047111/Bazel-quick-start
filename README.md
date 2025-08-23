@@ -17,7 +17,7 @@ A complete example project demonstrating how to build Kotlin applications with B
 - Bazel 8.0+ installed (this project uses Bzlmod, the modern module system)
 - Git (for version control)
 
-**Note**: This project uses Bazel's modern Bzlmod system. For older Bazel versions (6.x), see the Tutorial.md for WORKSPACE-based setup.
+**Note**: This project uses Bazel's modern Bzlmod system (Bazel 8+). For the best experience, use the latest Bazel version.
 
 ### Installing Bazel
 
@@ -299,9 +299,10 @@ bazel analyze-profile profile.json  # Analyze performance
 - **BUILD**: Target definitions for each package
 - **.bazelignore**: Files and directories to ignore
 
-### Legacy Configuration (Bazel 6.x)
+### Modern Configuration
 
-- **WORKSPACE**: Legacy dependency management (see Tutorial.md for details)
+- **MODULE.bazel**: Modern dependency management with Bzlmod
+- **Lock Files**: Reproducible builds with dependency version locking
 
 ### Custom Rules
 
@@ -456,11 +457,11 @@ This project demonstrates several key architectural decisions:
 
 ### Design Decisions
 
-**Why Bzlmod over WORKSPACE?**
+**Why Bzlmod?**
 - Modern dependency management with better version resolution
 - Cleaner syntax and better error messages
-- Future-proof as WORKSPACE is being deprecated
-- Better support for transitive dependencies
+- Built-in support for dependency locking and reproducible builds
+- Better support for transitive dependencies and conflict resolution
 
 **Why Helper Scripts?**
 - Work around Java toolchain issues in Bazel 8+
@@ -480,19 +481,20 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Recent Updates
 
-### Version 2.0 Features
+### Version 2.1 Features
+- **Streamlined Documentation**: Concise Tutorial.md focused on practical implementation
+- **Enhanced Contributing Guide**: Updated CONTRIBUTING.md with modern workflow
+- **Improved Project Organization**: Cleaned up documentation structure
 - **Makefile Integration**: Comprehensive make commands for all development tasks
-- **Enhanced Documentation**: Updated README, Tutorial, and Configuration guides
-- **Improved Scripts**: Better error handling and detailed progress reporting
 - **Modern Dependencies**: Latest Kotlin 1.9.24, JUnit 5.10.2, Mockito 5.11.0
 - **Development Workflow**: Streamlined development process with clear guidelines
 
 ### What's New
-- Organized build commands with `make help`
-- Detailed test reporting with coverage analysis
-- GitHub preparation automation
-- Enhanced error messages and troubleshooting guides
-- Cross-platform compatibility improvements
+- Reorganized tutorial content for better learning flow
+- Updated contribution guidelines with current project setup
+- Enhanced troubleshooting documentation
+- Improved cross-platform compatibility
+- Better error handling and progress reporting
 
 ## Resources
 
